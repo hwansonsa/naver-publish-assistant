@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a1a1a">
+  <title>네이버 블로그 발행 어시스턴트 — Q28.3 해면상혈관종 뇌출혈 진단비</title>
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --card: #ffffff;
+      --fg: #1a1a1a;
+      --muted: #6b6b6b;
+      --accent: #d97a3a;
+      --border: #e7e5dd;
+      --ok: #2d8a4e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+    html, body { width: 100%; overflow-x: hidden; }
+    body {
+      font-family: 'Pretendard', 'Apple SD Gothic Neo', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.7;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    /* ───── Topbar ───── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      background: var(--fg);
+      color: var(--bg);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .topbar h1 {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .topbar .brand { font-size: 11px; opacity: 0.7; letter-spacing: 0.15em; flex-shrink: 0; }
+    .copy-status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+      padding: 7px 9px;
+      border: 1px solid rgba(247,246,242,0.22);
+      border-radius: 999px;
+      background: rgba(247,246,242,0.08);
+      color: var(--bg);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+    .copy-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f6ad55;
+      flex: 0 0 8px;
+    }
+    .copy-status.ok .copy-status-dot { background: #68d391; }
+    .copy-status.warn .copy-status-dot { background: #f6ad55; }
+    .copy-status.bad .copy-status-dot { background: #fc8181; }
+
+    /* ───── Past posts top bar ───── */
+    .past-bar {
+      background: var(--card);
+      border-bottom: 2px solid var(--border);
+    }
+    .past-bar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .past-bar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      cursor: pointer;
+      user-select: none;
+    }
+    .past-bar-header:hover { opacity: 0.8; }
+    .past-bar-header h2 {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .past-bar-count { font-weight: 400; color: var(--muted); }
+    .past-bar-toggle { font-size: 11px; color: var(--muted); font-weight: 600; flex-shrink: 0; }
+    .past-bar-body { display: none; padding-bottom: 16px; }
+    .past-bar-body.open { display: block; }
+    .past-bar-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .past-bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--fg);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .past-bar-item:hover { border-color: var(--accent); background: #fff8f4; }
+    .past-bar-item-date {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .past-bar-item-title { font-size: 13px; line-height: 1.4; }
+    .past-bar-empty { font-size: 13px; color: var(--muted); padding: 8px 0; }
+
+    /* ───── Pagination ───── */
+    .pagination {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      justify-content: center;
+      padding-top: 4px;
+    }
+    .pagination button {
+      min-width: 32px;
+      height: 32px;
+      padding: 0 10px;
+      font-size: 12px;
+      background: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .pagination button.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .pagination button:hover:not(.active) { background: var(--border); }
+    .pagination .pg-arrow { font-size: 16px; line-height: 1; }
+
+    /* ───── Layout ───── */
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 1100px) {
+      main { grid-template-columns: minmax(0, 1fr); }
+      .col-side { order: -1; }
+    }
+    @media (max-width: 600px) {
+      main { padding: 16px; gap: 16px; }
+      .topbar { padding: 12px 16px; align-items: flex-start; flex-wrap: wrap; }
+      .topbar h1 { flex-basis: 100%; white-space: normal; }
+      .past-bar-inner { padding: 0 16px; }
+    }
+    .col-main { min-width: 0; }
+    .col-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+    /* ───── Cards ───── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      min-width: 0;
+    }
+    .card h2 {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    .copy-hero .copy-help {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    /* ───── Meta rows ───── */
+    .meta-row { margin-bottom: 18px; }
+    .meta-row:last-child { margin-bottom: 0; }
+    .meta-row label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .meta-row .val { display: flex; flex-direction: column; gap: 8px; }
+    .meta-row .val .text { font-size: 14px; line-height: 1.5; color: var(--fg); }
+    .meta-row .val .tags-wrap { display: flex; flex-wrap: wrap; gap: 4px; }
+
+    /* ───── Buttons ───── */
+    button, .btn {
+      background: var(--fg);
+      color: var(--bg);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s, transform 0.1s;
+    }
+    button:hover { background: var(--accent); }
+    button:active { transform: scale(0.97); }
+    button.copied { background: var(--ok) !important; }
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-self { align-self: flex-start; }
+
+    /* ───── Tags ───── */
+    .tag {
+      display: inline-block;
+      padding: 4px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .tag-usage-list {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px 8px;
+      margin-top: 4px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fafaf6;
+    }
+    .tag-usage-item {
+      display: contents;
+    }
+    .tag-usage-name {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--fg);
+      overflow-wrap: anywhere;
+    }
+    .tag-usage-count {
+      min-width: 34px;
+      align-self: start;
+      justify-self: end;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .tag-usage-count.ok { background: #e8f5ee; color: #1f7a45; }
+    .tag-usage-count.warn { background: #fff1e8; color: #a34a16; }
+    .tag-usage-count.high { background: #fff7d6; color: #806000; }
+    .tag-usage-help {
+      margin-top: 8px;
+      font-size: 11px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    /* ───── Article card ───── */
+    .article-card { padding: 0; overflow: hidden; }
+    .article-toolbar {
+      padding: 22px 24px 18px;
+      background: #fafaf6;
+      border-bottom: 1px solid var(--border);
+    }
+    .article-toolbar h2 { margin-bottom: 10px; }
+    .article-body {
+      width: min(390px, 100%);
+      margin: 0 auto;
+      padding: 24px 14px 32px;
+      background: #ffffff;
+      color: #111111;
+      font-family: se-nanumbarungothic, arial, '나눔바른고딕', 'NanumBarunGothic', sans-serif;
+      font-size: 16px;
+      line-height: 200%;
+      text-align: center;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .article-body > * { max-width: 100%; }
+    .article-body h1 {
+      font-size: 16px;
+      line-height: 200%;
+      margin: 0 0 24px;
+      font-weight: 400;
+      letter-spacing: 0;
+      text-align: center;
+    }
+    .article-body h2 {
+      font-size: 22px;
+      margin: 46px 0 22px;
+      color: #111111;
+      text-transform: none;
+      letter-spacing: 0;
+      line-height: 170%;
+      font-weight: 700;
+      text-align: center;
+    }
+    .article-body h2:first-child { margin-top: 0; }
+    .article-body h3 {
+      font-size: 18px;
+      margin: 30px 0 18px;
+      color: #111111;
+      line-height: 180%;
+      text-align: center;
+    }
+    .article-body p {
+      margin: 0;
+      font-size: 16px;
+      line-height: 200%;
+      text-align: center;
+    }
+    .article-body .heading-body-gap {
+      display: block;
+      height: 4px;
+      margin: 0 !important;
+      padding: 0;
+      line-height: 4px;
+      font-size: 1px;
+      background: transparent;
+    }
+    .article-body .article-flow-gap {
+      display: none;
+      height: 0;
+      margin: 0 !important;
+      padding: 0;
+      line-height: 0;
+      font-size: 0;
+      background: transparent;
+    }
+    .article-body strong, .article-body b { font-weight: 700; color: #111111; }
+    .article-body ul, .article-body ol {
+      padding-left: 0;
+      margin: 0;
+      list-style-position: inside;
+      text-align: center;
+    }
+    .article-body li {
+      margin-bottom: 8px;
+      font-size: 16px;
+      line-height: 190%;
+      text-align: center;
+    }
+    .article-body table {
+      width: 100%;
+      max-width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      margin: 18px 0 24px;
+      font-size: 14px;
+      line-height: 170%;
+    }
+    .article-body th, .article-body td {
+      border: 1px solid var(--border);
+      padding: 9px 8px;
+      text-align: center;
+      vertical-align: middle;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .article-body th { background: var(--bg); font-weight: 700; }
+    .article-body hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 42px 0;
+    }
+
+    /* ───── Image prompt cards ───── */
+    .img-prompt-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .img-prompt-card:last-child { margin-bottom: 0; }
+    .img-prompt-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+    }
+    .img-prompt-num {
+      width: 24px; height: 24px;
+      background: var(--accent); color: white;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; flex-shrink: 0;
+    }
+    .img-prompt-badge {
+      font-size: 9px; font-weight: 700;
+      padding: 2px 7px; border-radius: 99px; flex-shrink: 0;
+      letter-spacing: 0.05em;
+    }
+    .badge-thumb { background: #fef3c7; color: #92400e; }
+    .badge-section { background: #dbeafe; color: #1e40af; }
+    .img-prompt-desc {
+      flex: 1; font-size: 12px; color: var(--fg);
+      line-height: 1.4; min-width: 0;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .img-prompt-btn {
+      background: var(--accent); color: white;
+      font-size: 11px; padding: 5px 10px; flex-shrink: 0;
+    }
+    .img-prompt-btn:hover { background: #b8621f; }
+    .prompt-help {
+      margin: -4px 0 12px;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    /* ───── Prompt modal ───── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.6); z-index: 500;
+      align-items: center; justify-content: center; padding: 24px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--card); border-radius: 16px;
+      padding: 28px; max-width: 640px; width: 100%;
+      max-height: 80vh; overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .modal-box h3 { font-size: 15px; margin-bottom: 6px; color: var(--accent); }
+    .modal-desc { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    .modal-box textarea {
+      width: 100%; min-height: 140px; padding: 14px;
+      border: 1px solid var(--border); border-radius: 8px;
+      font-size: 12px; line-height: 1.6; color: var(--fg);
+      font-family: monospace; resize: vertical; background: var(--bg);
+    }
+    .modal-actions { display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end; }
+    .modal-close { background: var(--border); color: var(--fg); }
+    .modal-close:hover { background: #d0cec6; }
+
+    /* ───── Checklist ───── */
+    .checklist label {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 10px 0; font-size: 14px; cursor: pointer;
+      border-bottom: 1px dashed var(--border); line-height: 1.5;
+    }
+    .checklist label:last-child { border-bottom: none; padding-bottom: 0; }
+    .checklist label:first-of-type { padding-top: 0; }
+    .checklist input[type=checkbox] {
+      margin-top: 3px; width: 16px; height: 16px;
+      flex-shrink: 0; accent-color: var(--accent); cursor: pointer;
+    }
+    .checklist input:checked + span { text-decoration: line-through; color: var(--muted); }
+
+    /* ───── Toast ───── */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: var(--ok); color: white;
+      padding: 12px 22px; border-radius: 8px;
+      font-size: 13px; font-weight: 700;
+      opacity: 0; transform: translateY(20px);
+      transition: all 0.25s; pointer-events: none;
+      z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h1>📰 발행 어시스턴트 — Q28.3 해면상혈관종 뇌출혈 진단비</h1>
+    <span class="copy-status warn" id="copyStatus"><span class="copy-status-dot" aria-hidden="true"></span><span id="copyStatusText">복사 상태 확인 중</span></span>
+    <span class="brand">BLOG</span>
+  </div>
+
+  <!-- 전체 글 목록 패널 (상단) -->
+  <div class="past-bar">
+    <div class="past-bar-inner">
+      <div class="past-bar-header" onclick="togglePastBar()">
+        <h2>📚 전체 글 목록 <span class="past-bar-count">(9편)</span></h2>
+        <span class="past-bar-toggle" id="pastBarToggle">▼ 펼치기</span>
+      </div>
+      <div class="past-bar-body" id="pastBarBody">
+        <div class="past-bar-list" id="pastBarList"></div>
+        <div class="pagination" id="pastPagination"></div>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <div class="col-main">
+      <article class="card article-card">
+        <div class="article-toolbar">
+          <h2>📄 본문 전체 복사</h2>
+          <p class="copy-help">네이버는 HTML 소스 붙여넣기가 없으므로, 아래 본문은 스마트에디터 모바일 붙여넣기 결과에 가깝게 맞춘 미리보기입니다.</p>
+          <div class="btn-row">
+            <button onclick="copyFullRich(this)">📋 네이버용 서식 복사</button>
+            <button onclick="copyFullPlain(this)">📝 글 전체 텍스트 복사</button>
+          </div>
+        </div>
+        <div class="article-body"><h1>Q28.3 해면상혈관종 뇌출혈 진단비, 선천성이라는 말로 끝나지 않는 이유</h1>
+<p>안녕하세요!</p>
+<p>보상알려주는남자</p>
+<p>손해사정사 김준환입니다.</p>
+<p>MRI 판독지에 해면상혈관종이 적혀 있고,<br>진단서에는 Q28.3 코드가 들어간 경우가 있습니다.</p>
+<p>그런데 실제로는 두통, 마비, 감각 이상 때문에 응급실에 갔고<br>판독지에는 출혈을 의심하는 문장이 함께 남아 있기도 합니다.</p>
+<p>이때 보험사는 선천성 혈관기형이라는 말부터 꺼낼 수 있죠.</p>
+<p>Q28.3 해면상혈관종 뇌출혈 진단비는<br>코드 하나만 보고 포기할 사안이 아닙니다.</p>
+<p>출혈이 어디에 있었는지,<br>I61 코드 검토가 가능한지,<br>보험금 거절 사유가 어떤 문장으로 적혔는지부터 나누어 봐야 합니다.</p>
+
+<hr>
+<h2>진단 코드와 출혈 코드는 왜 같이 봐야 할까요</h2>
+<div class="heading-body-gap" aria-hidden="true">&nbsp;</div>
+<p>Q28.3은 뇌혈관의 선천성 기형 쪽으로 분류되는 코드입니다.</p>
+<p>해면상혈관종 자체만 놓고 보면<br>보험사가 뇌출혈 진단비 대상이 아니라고 말할 여지가 생깁니다.</p>
+<p>하지만 문제는 병변 안이나 주변 뇌실질에 실제 출혈이 있었는지입니다.</p>
+<p>I61은 비외상성 뇌내출혈 쪽에서 검토되는 코드로 볼 수 있습니다.</p>
+<p>쟁점은 여기서 갈립니다.</p>
+<p>진단명이 해면상혈관종인지가 아니라,<br>이번 입원과 치료의 직접 원인이 출혈이었는지 따져봐야 하죠.</p>
+<p>보험사가 진단 코드만 보고 판단했다면<br>MRI 판독지와 의무기록에 남은 출혈 표현을 다시 확인해야 합니다.</p>
+
+<hr>
+<h2>MRI 판독지에서 먼저 확인할 문장</h2>
+<div class="heading-body-gap" aria-hidden="true">&nbsp;</div>
+<p>뇌출혈 진단비 분쟁은 진단서보다 영상 판독지가 먼저입니다.</p>
+<p>진단서에는 Q28.3만 적혀 있어도<br>MRI 판독지에는 출혈 위치, 시기, 병변 주변 변화가 남을 수 있습니다.</p>
+<table>
+<thead><tr><th>확인 자료</th><th>봐야 할 내용</th></tr></thead>
+<tbody>
+<tr><td>진단서</td><td>진단 코드, I61 기재 여부, 최종 진단명</td></tr>
+<tr><td>MRI 판독지</td><td>hemorrhage, bleeding, 뇌내출혈, 병변내 출혈 표현</td></tr>
+<tr><td>CT 판독지</td><td>급성 출혈 여부, 혈종 위치</td></tr>
+<tr><td>입퇴원기록지</td><td>증상 발생 시점, 치료 목적, 신경학적 증상</td></tr>
+<tr><td>보험사 안내문</td><td>선천성, 혈관기형, 면책, 부지급 사유의 실제 문장</td></tr>
+<tr><td>보험약관</td><td>뇌출혈 진단비 담보의 분류표와 제외 조항</td></tr>
+</tbody>
+</table>
+<p>특히 판독지에 출혈이 적혀 있는데도<br>보험사가 단순 혈관기형이라고만 정리했다면<br>자료 배열을 다시 잡아야 합니다.</p>
+<p>반대로 영상에서 출혈이 확인되지 않고 우연히 발견된 병변이라면<br>검토 방향은 달라집니다.</p>
+<p>그래서 이 사안은 병명보다 기록의 순서가 먼저입니다.</p>
+
+<hr>
+<h2>보험금 거절 문구를 그대로 받아들이면 빠지는 부분</h2>
+<div class="heading-body-gap" aria-hidden="true">&nbsp;</div>
+<p>보험금 거절 안내에는 보통 짧은 문장이 적힙니다.</p>
+<p>"선천성 혈관기형입니다"</p>
+<p>"뇌출혈 분류표에 해당하지 않습니다"</p>
+<p>"의료자문 결과 지급 대상이 아닙니다"</p>
+<p>이 문장만 보면 끝난 것처럼 느껴집니다.</p>
+<p>하지만 손해사정사 입장에서 먼저 보는 것은<br>보험사가 어떤 자료를 기준으로 그 말을 했는지입니다.</p>
+<p>진단서만 봤는지,<br>MRI 판독지를 봤는지,<br>주치의 소견과 입원 경과를 함께 봤는지에 따라<br>반박의 방향이 달라집니다.</p>
+<p>의료자문이 들어간 경우에는<br>자문 의사가 어떤 질문을 받았는지도 확인해야 하죠.</p>
+<p>"해면상혈관종이 맞는가"라는 질문과<br>"이번 증상이 뇌내출혈에 해당하는가"라는 질문은 다릅니다.</p>
+<p>질문이 빗나가면 답도 청구인에게 불리하게 나올 수 있습니다.</p>
+
+<hr>
+<h2>상담 전에 모아두면 좋은 서류</h2>
+<div class="heading-body-gap" aria-hidden="true">&nbsp;</div>
+<p>이 진단비 사안을 검토할 때는<br>서류가 흩어져 있으면 쟁점이 흐려집니다.</p>
+<p>먼저 병원 자료와 보험사 자료를 나누어 모아두는 편이 좋습니다.</p>
+<p>병원 자료는 진단서,<br>MRI 판독지,<br>CT 판독지,<br>입퇴원확인서,<br>입퇴원요약지,<br>응급실 기록,<br>주치의 소견서가 중심입니다.</p>
+<p>보험사 자료는 보험금 청구서,<br>부지급 또는 보류 안내문,<br>의료자문 동의서,<br>가입 약관,<br>담보명과 가입금액이 보이는 증권입니다.</p>
+<p>이 자료를 모아야 진단 코드만 볼 사안인지,<br>I61 검토가 필요한 사안인지,<br>보험금 거절 문구가 기록과 맞는지 확인할 수 있습니다.</p>
+<p>무리하게 새 소견서를 먼저 요구하기보다<br>이미 남아 있는 기록을 먼저 정리하는 순서가 맞습니다.</p>
+
+<hr>
+<h2>자주 묻는 질문</h2>
+<div class="heading-body-gap" aria-hidden="true">&nbsp;</div>
+<p>Q. 진단서에 해당 코드만 있으면 뇌출혈 진단비는 어렵나요?</p>
+<p>A. 코드만으로 끝낼 수 없습니다. MRI 판독지와 입원 기록에 실제 출혈 표현이 있는지 봐야 합니다.</p>
+<p>Q. I61 코드가 없으면 청구를 포기해야 하나요?</p>
+<p>A. 먼저 진단서가 왜 그렇게 작성됐는지 확인해야 합니다. 판독지와 치료 경과가 출혈을 가리키는지 검토한 뒤 판단하세요.</p>
+<p>Q. 보험사가 선천성이라며 보험금 거절을 했습니다. 뭘 봐야 하나요?</p>
+<p>A. 선천성 병변 자체가 아니라 이번 사고처럼 나타난 출혈과 치료 경과가 담보 요건에 맞는지 봐야 하죠.</p>
+<p>Q. 의료자문 동의서에 바로 서명해도 될까요?</p>
+<p>A. 자문 질문의 방향을 먼저 확인하는 편이 좋습니다. 질문이 진단 코드 자체에만 묶이면 출혈 쟁점이 빠질 수 있죠.</p>
+
+<hr>
+<h2>결론</h2>
+<div class="heading-body-gap" aria-hidden="true">&nbsp;</div>
+<p>해면상혈관종이라는 진단명 때문에<br>뇌출혈 진단비를 바로 접는 분들이 있습니다.</p>
+<p>하지만 진단 코드가 적혔다는 사실과<br>이번 입원에서 실제 출혈이 있었는지는 같은 문제가 아닙니다.</p>
+<p>MRI 판독지,<br>CT 판독지,<br>입퇴원기록,<br>보험사 안내문을 같은 순서로 놓고 봐야 합니다.</p>
+<p>보험사가 선천성,<br>혈관기형,<br>의료자문 결과라는 말을 했다면<br>그 판단이 어떤 기록에서 나온 것인지 먼저 확인하세요.</p>
+<p>보상알려주는남자는<br>보험사 입장이 아니라 청구인의 자료에서 출발해<br>어디가 다툼이 되는지 함께 정리해드립니다.</p>
+<p>Q28.3 해면상혈관종 뇌출혈 진단비로 보류나 부지급 안내를 받았다면,<br>답변하기 전에 MRI 판독지와 보험사 안내문부터 모아 상담을 받아보시길 권합니다.</p></div>
+      </article>
+    </div>
+
+    <div class="col-side">
+      <div class="card">
+        <h2>📋 메타데이터</h2>
+        <div class="meta-row">
+          <label>제목 (41자)</label>
+          <div class="val">
+            <div class="text">Q28.3 해면상혈관종 뇌출혈 진단비, 선천성이라는 말로 끝나지 않는 이유</div>
+            <button class="btn-self" onclick="copyMeta('title', this)">📋 제목 복사</button>
+          </div>
+        </div>
+        
+        <div class="meta-row">
+          <label>메타 설명 (73자)</label>
+          <div class="val">
+            <div class="text">Q28.3 해면상혈관종 진단을 받았더라도 뇌출혈 진단비 판단은 MRI 판독지, I61 검토, 보험금 거절 문구를 함께 봐야 합니다.</div>
+            <button class="btn-self" onclick="copyMeta('description', this)">📋 메타설명 복사</button>
+          </div>
+        </div>
+        <div class="meta-row">
+          <label>태그 9개</label>
+          <div class="val">
+            <div class="tags-wrap"><span class="tag">#Q28.3</span> <span class="tag">#해면상혈관종</span> <span class="tag">#뇌출혈 진단비</span> <span class="tag">#I61</span> <span class="tag">#보험금 거절</span> <span class="tag">#의료자문</span> <span class="tag">#진단서</span> <span class="tag">#MRI 판독지</span> <span class="tag">#손해사정사</span></div>
+            <div class="tag-usage-list"><div class="tag-usage-item"><span class="tag-usage-name">#Q28.3</span><span class="tag-usage-count ok">6회</span></div><div class="tag-usage-item"><span class="tag-usage-name">#해면상혈관종</span><span class="tag-usage-count high">8회</span></div><div class="tag-usage-item"><span class="tag-usage-name">#뇌출혈 진단비</span><span class="tag-usage-count high">8회</span></div><div class="tag-usage-item"><span class="tag-usage-name">#I61</span><span class="tag-usage-count ok">5회</span></div><div class="tag-usage-item"><span class="tag-usage-name">#보험금 거절</span><span class="tag-usage-count ok">5회</span></div><div class="tag-usage-item"><span class="tag-usage-name">#의료자문</span><span class="tag-usage-count ok">5회</span></div><div class="tag-usage-item"><span class="tag-usage-name">#진단서</span><span class="tag-usage-count high">8회</span></div><div class="tag-usage-item"><span class="tag-usage-name">#MRI 판독지</span><span class="tag-usage-count high">10회</span></div><div class="tag-usage-item"><span class="tag-usage-name">#손해사정사</span><span class="tag-usage-count ok">2회</span></div></div><p class="tag-usage-help">본문에 정확히 같은 문자열이 등장한 횟수입니다. 0회 태그는 제목·주제 조합형인지 발행 전 한 번 더 확인하세요.</p>
+            <button class="btn-self" onclick="copyMeta('tags', this)">📋 태그 전체 복사</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🖼 이미지 프롬프트 7장</h2>
+        <p class="prompt-help">한글 깨짐을 줄이기 위해 이제 프롬프트는 글자를 직접 그리지 않고, 문구를 나중에 얹기 좋은 텍스트 없는 베이스 이미지로 생성되도록 구성됩니다.</p>
+        
+<div class="img-prompt-card">
+  <div class="img-prompt-head">
+    <span class="img-prompt-num">1</span>
+    <span class="img-prompt-badge badge-thumb">썸네일</span>
+    <span class="img-prompt-desc">대표 썸네일 — Q28.3 해면상혈관종 뇌출혈 진단비, 선천성이라는 말로 끝나지 않는 이유</span>
+    <button class="img-prompt-btn" onclick="showPrompt(0)">🖼 이미지 확인</button>
+  </div>
+</div>
+
+<div class="img-prompt-card">
+  <div class="img-prompt-head">
+    <span class="img-prompt-num">2</span>
+    <span class="img-prompt-badge badge-section">무자막</span>
+    <span class="img-prompt-desc">진단 코드와 출혈 코드는 왜 같이 봐야 할까요</span>
+    <button class="img-prompt-btn" onclick="showPrompt(1)">🖼 이미지 확인</button>
+  </div>
+</div>
+
+<div class="img-prompt-card">
+  <div class="img-prompt-head">
+    <span class="img-prompt-num">3</span>
+    <span class="img-prompt-badge badge-section">무자막</span>
+    <span class="img-prompt-desc">MRI 판독지에서 먼저 확인할 문장</span>
+    <button class="img-prompt-btn" onclick="showPrompt(2)">🖼 이미지 확인</button>
+  </div>
+</div>
+
+<div class="img-prompt-card">
+  <div class="img-prompt-head">
+    <span class="img-prompt-num">4</span>
+    <span class="img-prompt-badge badge-section">무자막</span>
+    <span class="img-prompt-desc">보험금 거절 문구를 그대로 받아들이면 빠지는 부분</span>
+    <button class="img-prompt-btn" onclick="showPrompt(3)">🖼 이미지 확인</button>
+  </div>
+</div>
+
+<div class="img-prompt-card">
+  <div class="img-prompt-head">
+    <span class="img-prompt-num">5</span>
+    <span class="img-prompt-badge badge-section">무자막</span>
+    <span class="img-prompt-desc">상담 전에 모아두면 좋은 서류</span>
+    <button class="img-prompt-btn" onclick="showPrompt(4)">🖼 이미지 확인</button>
+  </div>
+</div>
+
+<div class="img-prompt-card">
+  <div class="img-prompt-head">
+    <span class="img-prompt-num">6</span>
+    <span class="img-prompt-badge badge-section">무자막</span>
+    <span class="img-prompt-desc">자주 묻는 질문</span>
+    <button class="img-prompt-btn" onclick="showPrompt(5)">🖼 이미지 확인</button>
+  </div>
+</div>
+
+<div class="img-prompt-card">
+  <div class="img-prompt-head">
+    <span class="img-prompt-num">7</span>
+    <span class="img-prompt-badge badge-section">무자막</span>
+    <span class="img-prompt-desc">결론</span>
+    <button class="img-prompt-btn" onclick="showPrompt(6)">🖼 이미지 확인</button>
+  </div>
+</div>
+      </div>
+
+      <div class="card checklist">
+        <h2>✅ 발행 체크리스트</h2>
+        <label><input type="checkbox"><span>제목 입력</span></label>
+        <label><input type="checkbox"><span>카테고리 선택</span></label>
+        <label><input type="checkbox"><span>글 전체 서식 포함 복사 후 스마트에디터에 붙여넣기</span></label>
+        <label><input type="checkbox"><span>표 2개가 원본 형태로 붙었는지 확인</span></label>
+        <label><input type="checkbox"><span>이미지 프롬프트 7장 확인 후 필요한 이미지 업로드</span></label>
+        <label><input type="checkbox"><span>썸네일 = 대표 이미지로 등록</span></label>
+        <label><input type="checkbox"><span>태그 9개 입력</span></label>
+        <label><input type="checkbox"><span>맞춤법 검사</span></label>
+        <label><input type="checkbox"><span>모바일 미리보기 확인</span></label>
+        <label><input type="checkbox"><span>발행 (자동 발행 금지, 사람 검수 필수)</span></label>
+      </div>
+    </div>
+  </main>
+
+  <!-- 이미지 프롬프트 모달 -->
+  <div class="modal-overlay" id="imgModal" onclick="closeModal(event)">
+    <div class="modal-box">
+      <h3 id="modalTitle">이미지 프롬프트</h3>
+      <p class="modal-desc" id="modalDesc"></p>
+      <textarea id="modalPrompt" readonly></textarea>
+      <div class="modal-actions">
+        <button class="modal-close" onclick="document.getElementById('imgModal').classList.remove('open')">닫기</button>
+        <button onclick="copyPrompt(this)">📋 프롬프트 복사</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">복사됨!</div>
+
+  <script id="bootData" type="application/json">{"fullArticle":{"heading":"Q28.3 해면상혈관종 뇌출혈 진단비, 선천성이라는 말로 끝나지 않는 이유","pasteHtml":"<div style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;word-break:keep-all;\"><h1 style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;margin:0 0 22px;font-size:30px;line-height:1.45;font-weight:800;color:#000000;background-color:transparent;letter-spacing:0;text-align:center;word-break:keep-all;overflow-wrap:break-word;\">Q28.3 해면상혈관종 뇌출혈 진단비, 선천성이라는 말로 끝나지 않는 이유</h1>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">안녕하세요!</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">보상알려주는남자</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">손해사정사 김준환입니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">MRI 판독지에 해면상혈관종이 적혀 있고,<br>진단서에는 Q28.3 코드가 들어간 경우가 있습니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">그런데 실제로는 두통, 마비, 감각 이상 때문에 응급실에 갔고<br>판독지에는 출혈을 의심하는 문장이 함께 남아 있기도 합니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">이때 보험사는 선천성 혈관기형이라는 말부터 꺼낼 수 있죠.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">Q28.3 해면상혈관종 뇌출혈 진단비는<br>코드 하나만 보고 포기할 사안이 아닙니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">출혈이 어디에 있었는지,<br>I61 코드 검토가 가능한지,<br>보험금 거절 사유가 어떤 문장으로 적혔는지부터 나누어 봐야 합니다.</span></p>\n\n<div style=\"margin:32px 0;border-top:1px solid #e5e7eb;\"></div>\n<h2 style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;margin:38px 0 18px;font-size:24px;line-height:1.5;font-weight:800;color:#000000;background-color:transparent;letter-spacing:0;text-align:center;word-break:keep-all;overflow-wrap:break-word;\">진단 코드와 출혈 코드는 왜 같이 봐야 할까요</h2>\n<div class=\"heading-body-gap\" aria-hidden=\"true\" style=\"display:block;margin:0;padding:0;height:4px;line-height:4px;font-size:1px;color:#000000;background:transparent;background-color:transparent;\"></div>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">Q28.3은 뇌혈관의 선천성 기형 쪽으로 분류되는 코드입니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">해면상혈관종 자체만 놓고 보면<br>보험사가 뇌출혈 진단비 대상이 아니라고 말할 여지가 생깁니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">하지만 문제는 병변 안이나 주변 뇌실질에 실제 출혈이 있었는지입니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">I61은 비외상성 뇌내출혈 쪽에서 검토되는 코드로 볼 수 있습니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">쟁점은 여기서 갈립니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">진단명이 해면상혈관종인지가 아니라,<br>이번 입원과 치료의 직접 원인이 출혈이었는지 따져봐야 하죠.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">보험사가 진단 코드만 보고 판단했다면<br>MRI 판독지와 의무기록에 남은 출혈 표현을 다시 확인해야 합니다.</span></p>\n\n<div style=\"margin:32px 0;border-top:1px solid #e5e7eb;\"></div>\n<h2 style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;margin:38px 0 18px;font-size:24px;line-height:1.5;font-weight:800;color:#000000;background-color:transparent;letter-spacing:0;text-align:center;word-break:keep-all;overflow-wrap:break-word;\">MRI 판독지에서 먼저 확인할 문장</h2>\n<div class=\"heading-body-gap\" aria-hidden=\"true\" style=\"display:block;margin:0;padding:0;height:4px;line-height:4px;font-size:1px;color:#000000;background:transparent;background-color:transparent;\"></div>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">뇌출혈 진단비 분쟁은 진단서보다 영상 판독지가 먼저입니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">진단서에는 Q28.3만 적혀 있어도<br>MRI 판독지에는 출혈 위치, 시기, 병변 주변 변화가 남을 수 있습니다.</span></p>\n<table style=\"width:100%;margin:18px 0;border-collapse:collapse;table-layout:fixed;background-color:transparent;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">\n<thead><tr><th style=\"padding:10px 12px;border:1px solid #d9d9d9;background:transparent;background-color:transparent;text-align:center;vertical-align:middle;font-weight:700;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">확인 자료</span></th><th style=\"padding:10px 12px;border:1px solid #d9d9d9;background:transparent;background-color:transparent;text-align:center;vertical-align:middle;font-weight:700;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">봐야 할 내용</span></th></tr></thead>\n<tbody>\n<tr><td style=\"padding:10px 12px;border:1px solid #d9d9d9;background:transparent;background-color:transparent;text-align:center;vertical-align:middle;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">진단서</span></td><td style=\"padding:10px 12px;border:1px solid #d9d9d9;background:transparent;background-color:transparent;text-align:center;vertical-align:middle;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">진단 코드, I61 기재 여부, 최종 진단명</span></td></tr>\n<tr><td style=\"padding:10px 12px;border:1px solid #d9d9d9;background:transparent;background-color:transparent;text-align:center;vertical-align:middle;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">MRI 판독지</span></td><td style=\"padding:10px 12px;border:1px solid #d9d9d9;background:transparent;background-color:transparent;text-align:center;vertical-align:middle;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">hemorrhage, bleeding, 뇌내출혈, 병변내 출혈 표현</span></td></tr>\n<tr><td style=\"padding:10px 12px;border:1px solid #d9d9d9;background:transparent;background-color:transparent;text-align:center;vertical-align:middle;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">CT 판독지</span></td><td style=\"padding:10px 12px;border:1px solid #d9d9d9;background:transparent;background-color:transparent;text-align:center;vertical-align:middle;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">급성 출혈 여부, 혈종 위치</span></td></tr>\n<tr><td style=\"padding:10px 12px;border:1px solid #d9d9d9;background:transparent;background-color:transparent;text-align:center;vertical-align:middle;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">입퇴원기록지</span></td><td style=\"padding:10px 12px;border:1px solid #d9d9d9;background:transparent;background-color:transparent;text-align:center;vertical-align:middle;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">증상 발생 시점, 치료 목적, 신경학적 증상</span></td></tr>\n<tr><td style=\"padding:10px 12px;border:1px solid #d9d9d9;background:transparent;background-color:transparent;text-align:center;vertical-align:middle;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">보험사 안내문</span></td><td style=\"padding:10px 12px;border:1px solid #d9d9d9;background:transparent;background-color:transparent;text-align:center;vertical-align:middle;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">선천성, 혈관기형, 면책, 부지급 사유의 실제 문장</span></td></tr>\n<tr><td style=\"padding:10px 12px;border:1px solid #d9d9d9;background:transparent;background-color:transparent;text-align:center;vertical-align:middle;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">보험약관</span></td><td style=\"padding:10px 12px;border:1px solid #d9d9d9;background:transparent;background-color:transparent;text-align:center;vertical-align:middle;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">뇌출혈 진단비 담보의 분류표와 제외 조항</span></td></tr>\n</tbody>\n</table>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">특히 판독지에 출혈이 적혀 있는데도<br>보험사가 단순 혈관기형이라고만 정리했다면<br>자료 배열을 다시 잡아야 합니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">반대로 영상에서 출혈이 확인되지 않고 우연히 발견된 병변이라면<br>검토 방향은 달라집니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">그래서 이 사안은 병명보다 기록의 순서가 먼저입니다.</span></p>\n\n<div style=\"margin:32px 0;border-top:1px solid #e5e7eb;\"></div>\n<h2 style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;margin:38px 0 18px;font-size:24px;line-height:1.5;font-weight:800;color:#000000;background-color:transparent;letter-spacing:0;text-align:center;word-break:keep-all;overflow-wrap:break-word;\">보험금 거절 문구를 그대로 받아들이면 빠지는 부분</h2>\n<div class=\"heading-body-gap\" aria-hidden=\"true\" style=\"display:block;margin:0;padding:0;height:4px;line-height:4px;font-size:1px;color:#000000;background:transparent;background-color:transparent;\"></div>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">보험금 거절 안내에는 보통 짧은 문장이 적힙니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">\"선천성 혈관기형입니다\"</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">\"뇌출혈 분류표에 해당하지 않습니다\"</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">\"의료자문 결과 지급 대상이 아닙니다\"</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">이 문장만 보면 끝난 것처럼 느껴집니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">하지만 손해사정사 입장에서 먼저 보는 것은<br>보험사가 어떤 자료를 기준으로 그 말을 했는지입니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">진단서만 봤는지,<br>MRI 판독지를 봤는지,<br>주치의 소견과 입원 경과를 함께 봤는지에 따라<br>반박의 방향이 달라집니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">의료자문이 들어간 경우에는<br>자문 의사가 어떤 질문을 받았는지도 확인해야 하죠.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">\"해면상혈관종이 맞는가\"라는 질문과<br>\"이번 증상이 뇌내출혈에 해당하는가\"라는 질문은 다릅니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">질문이 빗나가면 답도 청구인에게 불리하게 나올 수 있습니다.</span></p>\n\n<div style=\"margin:32px 0;border-top:1px solid #e5e7eb;\"></div>\n<h2 style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;margin:38px 0 18px;font-size:24px;line-height:1.5;font-weight:800;color:#000000;background-color:transparent;letter-spacing:0;text-align:center;word-break:keep-all;overflow-wrap:break-word;\">상담 전에 모아두면 좋은 서류</h2>\n<div class=\"heading-body-gap\" aria-hidden=\"true\" style=\"display:block;margin:0;padding:0;height:4px;line-height:4px;font-size:1px;color:#000000;background:transparent;background-color:transparent;\"></div>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">이 진단비 사안을 검토할 때는<br>서류가 흩어져 있으면 쟁점이 흐려집니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">먼저 병원 자료와 보험사 자료를 나누어 모아두는 편이 좋습니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">병원 자료는 진단서,<br>MRI 판독지,<br>CT 판독지,<br>입퇴원확인서,<br>입퇴원요약지,<br>응급실 기록,<br>주치의 소견서가 중심입니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">보험사 자료는 보험금 청구서,<br>부지급 또는 보류 안내문,<br>의료자문 동의서,<br>가입 약관,<br>담보명과 가입금액이 보이는 증권입니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">이 자료를 모아야 진단 코드만 볼 사안인지,<br>I61 검토가 필요한 사안인지,<br>보험금 거절 문구가 기록과 맞는지 확인할 수 있습니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">무리하게 새 소견서를 먼저 요구하기보다<br>이미 남아 있는 기록을 먼저 정리하는 순서가 맞습니다.</span></p>\n\n<div style=\"margin:32px 0;border-top:1px solid #e5e7eb;\"></div>\n<h2 style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;margin:38px 0 18px;font-size:24px;line-height:1.5;font-weight:800;color:#000000;background-color:transparent;letter-spacing:0;text-align:center;word-break:keep-all;overflow-wrap:break-word;\">자주 묻는 질문</h2>\n<div class=\"heading-body-gap\" aria-hidden=\"true\" style=\"display:block;margin:0;padding:0;height:4px;line-height:4px;font-size:1px;color:#000000;background:transparent;background-color:transparent;\"></div>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">Q. 진단서에 해당 코드만 있으면 뇌출혈 진단비는 어렵나요?</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">A. 코드만으로 끝낼 수 없습니다. MRI 판독지와 입원 기록에 실제 출혈 표현이 있는지 봐야 합니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">Q. I61 코드가 없으면 청구를 포기해야 하나요?</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">A. 먼저 진단서가 왜 그렇게 작성됐는지 확인해야 합니다. 판독지와 치료 경과가 출혈을 가리키는지 검토한 뒤 판단하세요.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">Q. 보험사가 선천성이라며 보험금 거절을 했습니다. 뭘 봐야 하나요?</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">A. 선천성 병변 자체가 아니라 이번 사고처럼 나타난 출혈과 치료 경과가 담보 요건에 맞는지 봐야 하죠.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">Q. 의료자문 동의서에 바로 서명해도 될까요?</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">A. 자문 질문의 방향을 먼저 확인하는 편이 좋습니다. 질문이 진단 코드 자체에만 묶이면 출혈 쟁점이 빠질 수 있죠.</span></p>\n\n<div style=\"margin:32px 0;border-top:1px solid #e5e7eb;\"></div>\n<h2 style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;margin:38px 0 18px;font-size:24px;line-height:1.5;font-weight:800;color:#000000;background-color:transparent;letter-spacing:0;text-align:center;word-break:keep-all;overflow-wrap:break-word;\">결론</h2>\n<div class=\"heading-body-gap\" aria-hidden=\"true\" style=\"display:block;margin:0;padding:0;height:4px;line-height:4px;font-size:1px;color:#000000;background:transparent;background-color:transparent;\"></div>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">해면상혈관종이라는 진단명 때문에<br>뇌출혈 진단비를 바로 접는 분들이 있습니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">하지만 진단 코드가 적혔다는 사실과<br>이번 입원에서 실제 출혈이 있었는지는 같은 문제가 아닙니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">MRI 판독지,<br>CT 판독지,<br>입퇴원기록,<br>보험사 안내문을 같은 순서로 놓고 봐야 합니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">보험사가 선천성,<br>혈관기형,<br>의료자문 결과라는 말을 했다면<br>그 판단이 어떤 기록에서 나온 것인지 먼저 확인하세요.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">보상알려주는남자는<br>보험사 입장이 아니라 청구인의 자료에서 출발해<br>어디가 다툼이 되는지 함께 정리해드립니다.</span></p>\n<p class=\"se-text-paragraph se-text-paragraph-align-center\" style=\"margin:0;text-align:center;white-space-collapse:break-spaces;word-break:keep-all;overflow-wrap:break-word;font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\"><span class=\"se-fs-fs16 se-ff-nanumbarungothic se-style-unset\" style=\"font-family:se-nanumbarungothic,arial,'\\B098눔바른고딕','나눔바른고딕',nanumbarungothic,'NanumBarunGothic','Nanum Barun Gothic',sans-serif,Meiryo;font-size:16px;line-height:200%;color:#000000;background-color:transparent;\">Q28.3 해면상혈관종 뇌출혈 진단비로 보류나 부지급 안내를 받았다면,<br>답변하기 전에 MRI 판독지와 보험사 안내문부터 모아 상담을 받아보시길 권합니다.</span></p></div>","plain":"Q28.3 해면상혈관종 뇌출혈 진단비, 선천성이라는 말로 끝나지 않는 이유\n\n안녕하세요!\n\n보상알려주는남자\n\n손해사정사 김준환입니다.\n\nMRI 판독지에 해면상혈관종이 적혀 있고,\n진단서에는 Q28.3 코드가 들어간 경우가 있습니다.\n\n그런데 실제로는 두통, 마비, 감각 이상 때문에 응급실에 갔고\n판독지에는 출혈을 의심하는 문장이 함께 남아 있기도 합니다.\n\n이때 보험사는 선천성 혈관기형이라는 말부터 꺼낼 수 있죠.\n\nQ28.3 해면상혈관종 뇌출혈 진단비는\n코드 하나만 보고 포기할 사안이 아닙니다.\n\n출혈이 어디에 있었는지,\nI61 코드 검토가 가능한지,\n보험금 거절 사유가 어떤 문장으로 적혔는지부터 나누어 봐야 합니다.\n\n진단 코드와 출혈 코드는 왜 같이 봐야 할까요\n\nQ28.3은 뇌혈관의 선천성 기형 쪽으로 분류되는 코드입니다.\n\n해면상혈관종 자체만 놓고 보면\n보험사가 뇌출혈 진단비 대상이 아니라고 말할 여지가 생깁니다.\n\n하지만 문제는 병변 안이나 주변 뇌실질에 실제 출혈이 있었는지입니다.\n\nI61은 비외상성 뇌내출혈 쪽에서 검토되는 코드로 볼 수 있습니다.\n\n쟁점은 여기서 갈립니다.\n\n진단명이 해면상혈관종인지가 아니라,\n이번 입원과 치료의 직접 원인이 출혈이었는지 따져봐야 하죠.\n\n보험사가 진단 코드만 보고 판단했다면\nMRI 판독지와 의무기록에 남은 출혈 표현을 다시 확인해야 합니다.\n\nMRI 판독지에서 먼저 확인할 문장\n\n뇌출혈 진단비 분쟁은 진단서보다 영상 판독지가 먼저입니다.\n\n진단서에는 Q28.3만 적혀 있어도\nMRI 판독지에는 출혈 위치, 시기, 병변 주변 변화가 남을 수 있습니다.\n\n[표]\n확인 자료 | 봐야 할 내용\n진단서 | 진단 코드, I61 기재 여부, 최종 진단명\nMRI 판독지 | hemorrhage, bleeding, 뇌내출혈, 병변내 출혈 표현\nCT 판독지 | 급성 출혈 여부, 혈종 위치\n입퇴원기록지 | 증상 발생 시점, 치료 목적, 신경학적 증상\n보험사 안내문 | 선천성, 혈관기형, 면책, 부지급 사유의 실제 문장\n보험약관 | 뇌출혈 진단비 담보의 분류표와 제외 조항\n\n특히 판독지에 출혈이 적혀 있는데도\n보험사가 단순 혈관기형이라고만 정리했다면\n자료 배열을 다시 잡아야 합니다.\n\n반대로 영상에서 출혈이 확인되지 않고 우연히 발견된 병변이라면\n검토 방향은 달라집니다.\n\n그래서 이 사안은 병명보다 기록의 순서가 먼저입니다.\n\n보험금 거절 문구를 그대로 받아들이면 빠지는 부분\n\n보험금 거절 안내에는 보통 짧은 문장이 적힙니다.\n\n\"선천성 혈관기형입니다\"\n\n\"뇌출혈 분류표에 해당하지 않습니다\"\n\n\"의료자문 결과 지급 대상이 아닙니다\"\n\n이 문장만 보면 끝난 것처럼 느껴집니다.\n\n하지만 손해사정사 입장에서 먼저 보는 것은\n보험사가 어떤 자료를 기준으로 그 말을 했는지입니다.\n\n진단서만 봤는지,\nMRI 판독지를 봤는지,\n주치의 소견과 입원 경과를 함께 봤는지에 따라\n반박의 방향이 달라집니다.\n\n의료자문이 들어간 경우에는\n자문 의사가 어떤 질문을 받았는지도 확인해야 하죠.\n\n\"해면상혈관종이 맞는가\"라는 질문과\n\"이번 증상이 뇌내출혈에 해당하는가\"라는 질문은 다릅니다.\n\n질문이 빗나가면 답도 청구인에게 불리하게 나올 수 있습니다.\n\n상담 전에 모아두면 좋은 서류\n\n이 진단비 사안을 검토할 때는\n서류가 흩어져 있으면 쟁점이 흐려집니다.\n\n먼저 병원 자료와 보험사 자료를 나누어 모아두는 편이 좋습니다.\n\n병원 자료는 진단서,\nMRI 판독지,\nCT 판독지,\n입퇴원확인서,\n입퇴원요약지,\n응급실 기록,\n주치의 소견서가 중심입니다.\n\n보험사 자료는 보험금 청구서,\n부지급 또는 보류 안내문,\n의료자문 동의서,\n가입 약관,\n담보명과 가입금액이 보이는 증권입니다.\n\n이 자료를 모아야 진단 코드만 볼 사안인지,\nI61 검토가 필요한 사안인지,\n보험금 거절 문구가 기록과 맞는지 확인할 수 있습니다.\n\n무리하게 새 소견서를 먼저 요구하기보다\n이미 남아 있는 기록을 먼저 정리하는 순서가 맞습니다.\n\n자주 묻는 질문\n\nQ. 진단서에 해당 코드만 있으면 뇌출혈 진단비는 어렵나요?\n\nA. 코드만으로 끝낼 수 없습니다. MRI 판독지와 입원 기록에 실제 출혈 표현이 있는지 봐야 합니다.\n\nQ. I61 코드가 없으면 청구를 포기해야 하나요?\n\nA. 먼저 진단서가 왜 그렇게 작성됐는지 확인해야 합니다. 판독지와 치료 경과가 출혈을 가리키는지 검토한 뒤 판단하세요.\n\nQ. 보험사가 선천성이라며 보험금 거절을 했습니다. 뭘 봐야 하나요?\n\nA. 선천성 병변 자체가 아니라 이번 사고처럼 나타난 출혈과 치료 경과가 담보 요건에 맞는지 봐야 하죠.\n\nQ. 의료자문 동의서에 바로 서명해도 될까요?\n\nA. 자문 질문의 방향을 먼저 확인하는 편이 좋습니다. 질문이 진단 코드 자체에만 묶이면 출혈 쟁점이 빠질 수 있죠.\n\n결론\n\n해면상혈관종이라는 진단명 때문에\n뇌출혈 진단비를 바로 접는 분들이 있습니다.\n\n하지만 진단 코드가 적혔다는 사실과\n이번 입원에서 실제 출혈이 있었는지는 같은 문제가 아닙니다.\n\nMRI 판독지,\nCT 판독지,\n입퇴원기록,\n보험사 안내문을 같은 순서로 놓고 봐야 합니다.\n\n보험사가 선천성,\n혈관기형,\n의료자문 결과라는 말을 했다면\n그 판단이 어떤 기록에서 나온 것인지 먼저 확인하세요.\n\n보상알려주는남자는\n보험사 입장이 아니라 청구인의 자료에서 출발해\n어디가 다툼이 되는지 함께 정리해드립니다.\n\nQ28.3 해면상혈관종 뇌출혈 진단비로 보류나 부지급 안내를 받았다면,\n답변하기 전에 MRI 판독지와 보험사 안내문부터 모아 상담을 받아보시길 권합니다."},"meta":{"title":"Q28.3 해면상혈관종 뇌출혈 진단비, 선천성이라는 말로 끝나지 않는 이유","description":"Q28.3 해면상혈관종 진단을 받았더라도 뇌출혈 진단비 판단은 MRI 판독지, I61 검토, 보험금 거절 문구를 함께 봐야 합니다.","tags":"#Q28.3 #해면상혈관종 #뇌출혈 진단비 #I61 #보험금 거절 #의료자문 #진단서 #MRI 판독지 #손해사정사"},"imagePrompts":[{"index":1,"type":"thumbnail","description":"대표 썸네일 — Q28.3 해면상혈관종 뇌출혈 진단비, 선천성이라는 말로 끝나지 않는 이유","prompt":"Korean insurance infographic thumbnail, 1:1 square ratio (1080x1080px), light blue gradient background (sky blue #c8e6ff to white), semantic topic context: \"Q28.3 해면상혈관종 뇌출혈 진단비, 선천성이라는 말로 끝나지 않는 이유\" and \"Q28.3 해면상혈관종 뇌출혈 진단비\", but no visible text rendering, large empty headline band at top for later editor text placement, three dark navy blue shield panels (#0a1628) with thick gold borders (#c9a227) arranged horizontally, panels communicate the idea with icons only (medical, document, money), not text, gold arrow pointing downward to a final emphasis panel, subtle circuit board pattern texture at edges, red X and green checkmark accent icons, cartoon-style Korean character illustrations or simple infographic elements, small neutral badge area at bottom right corner kept empty for later branding, clean infographic layout, high quality digital illustration, no watermark, text-safe base image for later manual text overlay, DO NOT render any visible Hangul, English letters, words, numbers, captions, labels, logos, signatures, or watermarks, if a title or label area is needed, leave it visually empty as a clean blank band, empty card, or empty badge area, use layout, icons, diagrams, arrows, highlights, and spacing to communicate the idea without any readable text"},{"index":2,"type":"section","description":"진단 코드와 출혈 코드는 왜 같이 봐야 할까요","prompt":"Korean insurance infographic, 1:1 square ratio (1080x1080px), light blue gradient background (sky blue to white), semantic section context: \"진단 코드와 출혈 코드는 왜 같이 봐야 할까요\" within \"Q28.3 해면상혈관종 뇌출혈 진단비\", but no visible text rendering, top area reserved as a clean blank title band for later editor text placement, two or three dark navy blue shield or card panels (#0a1628) with thick gold borders (#c9a227), panels stay text-free and communicate through icons, diagrams, arrows, highlights, before/after cues, relevant illustrative icons: medical charts, scales of justice, documents, shield symbols, ankle joint or motion cues when relevant, red X marks for wrong cases, green checkmarks for correct cases, gold arrows showing flow or comparison between panels, subtle circuit board texture at background edges, small neutral badge area at bottom right corner kept empty for later branding, cartoon-style Korean character illustrations or clean infographic elements, high quality digital illustration, text-safe base image for later manual text overlay, DO NOT render any visible Hangul, English letters, words, numbers, captions, labels, logos, signatures, or watermarks, if a title or label area is needed, leave it visually empty as a clean blank band, empty card, or empty badge area, use layout, icons, diagrams, arrows, highlights, and spacing to communicate the idea without any readable text"},{"index":3,"type":"section","description":"MRI 판독지에서 먼저 확인할 문장","prompt":"Korean insurance infographic, 1:1 square ratio (1080x1080px), light blue gradient background (sky blue to white), semantic section context: \"MRI 판독지에서 먼저 확인할 문장\" within \"Q28.3 해면상혈관종 뇌출혈 진단비\", but no visible text rendering, top area reserved as a clean blank title band for later editor text placement, two or three dark navy blue shield or card panels (#0a1628) with thick gold borders (#c9a227), panels stay text-free and communicate through icons, diagrams, arrows, highlights, before/after cues, relevant illustrative icons: medical charts, scales of justice, documents, shield symbols, ankle joint or motion cues when relevant, red X marks for wrong cases, green checkmarks for correct cases, gold arrows showing flow or comparison between panels, subtle circuit board texture at background edges, small neutral badge area at bottom right corner kept empty for later branding, cartoon-style Korean character illustrations or clean infographic elements, high quality digital illustration, text-safe base image for later manual text overlay, DO NOT render any visible Hangul, English letters, words, numbers, captions, labels, logos, signatures, or watermarks, if a title or label area is needed, leave it visually empty as a clean blank band, empty card, or empty badge area, use layout, icons, diagrams, arrows, highlights, and spacing to communicate the idea without any readable text"},{"index":4,"type":"section","description":"보험금 거절 문구를 그대로 받아들이면 빠지는 부분","prompt":"Korean insurance infographic, 1:1 square ratio (1080x1080px), light blue gradient background (sky blue to white), semantic section context: \"보험금 거절 문구를 그대로 받아들이면 빠지는 부분\" within \"Q28.3 해면상혈관종 뇌출혈 진단비\", but no visible text rendering, top area reserved as a clean blank title band for later editor text placement, two or three dark navy blue shield or card panels (#0a1628) with thick gold borders (#c9a227), panels stay text-free and communicate through icons, diagrams, arrows, highlights, before/after cues, relevant illustrative icons: medical charts, scales of justice, documents, shield symbols, ankle joint or motion cues when relevant, red X marks for wrong cases, green checkmarks for correct cases, gold arrows showing flow or comparison between panels, subtle circuit board texture at background edges, small neutral badge area at bottom right corner kept empty for later branding, cartoon-style Korean character illustrations or clean infographic elements, high quality digital illustration, text-safe base image for later manual text overlay, DO NOT render any visible Hangul, English letters, words, numbers, captions, labels, logos, signatures, or watermarks, if a title or label area is needed, leave it visually empty as a clean blank band, empty card, or empty badge area, use layout, icons, diagrams, arrows, highlights, and spacing to communicate the idea without any readable text"},{"index":5,"type":"section","description":"상담 전에 모아두면 좋은 서류","prompt":"Korean insurance infographic, 1:1 square ratio (1080x1080px), light blue gradient background (sky blue to white), semantic section context: \"상담 전에 모아두면 좋은 서류\" within \"Q28.3 해면상혈관종 뇌출혈 진단비\", but no visible text rendering, top area reserved as a clean blank title band for later editor text placement, two or three dark navy blue shield or card panels (#0a1628) with thick gold borders (#c9a227), panels stay text-free and communicate through icons, diagrams, arrows, highlights, before/after cues, relevant illustrative icons: medical charts, scales of justice, documents, shield symbols, ankle joint or motion cues when relevant, red X marks for wrong cases, green checkmarks for correct cases, gold arrows showing flow or comparison between panels, subtle circuit board texture at background edges, small neutral badge area at bottom right corner kept empty for later branding, cartoon-style Korean character illustrations or clean infographic elements, high quality digital illustration, text-safe base image for later manual text overlay, DO NOT render any visible Hangul, English letters, words, numbers, captions, labels, logos, signatures, or watermarks, if a title or label area is needed, leave it visually empty as a clean blank band, empty card, or empty badge area, use layout, icons, diagrams, arrows, highlights, and spacing to communicate the idea without any readable text"},{"index":6,"type":"section","description":"자주 묻는 질문","prompt":"Korean insurance infographic, 1:1 square ratio (1080x1080px), light blue gradient background (sky blue to white), semantic section context: \"자주 묻는 질문\" within \"Q28.3 해면상혈관종 뇌출혈 진단비\", but no visible text rendering, top area reserved as a clean blank title band for later editor text placement, two or three dark navy blue shield or card panels (#0a1628) with thick gold borders (#c9a227), panels stay text-free and communicate through icons, diagrams, arrows, highlights, before/after cues, relevant illustrative icons: medical charts, scales of justice, documents, shield symbols, ankle joint or motion cues when relevant, red X marks for wrong cases, green checkmarks for correct cases, gold arrows showing flow or comparison between panels, subtle circuit board texture at background edges, small neutral badge area at bottom right corner kept empty for later branding, cartoon-style Korean character illustrations or clean infographic elements, high quality digital illustration, text-safe base image for later manual text overlay, DO NOT render any visible Hangul, English letters, words, numbers, captions, labels, logos, signatures, or watermarks, if a title or label area is needed, leave it visually empty as a clean blank band, empty card, or empty badge area, use layout, icons, diagrams, arrows, highlights, and spacing to communicate the idea without any readable text"},{"index":7,"type":"section","description":"결론","prompt":"Korean insurance infographic, 1:1 square ratio (1080x1080px), light blue gradient background (sky blue to white), semantic section context: \"결론\" within \"Q28.3 해면상혈관종 뇌출혈 진단비\", but no visible text rendering, top area reserved as a clean blank title band for later editor text placement, two or three dark navy blue shield or card panels (#0a1628) with thick gold borders (#c9a227), panels stay text-free and communicate through icons, diagrams, arrows, highlights, before/after cues, relevant illustrative icons: medical charts, scales of justice, documents, shield symbols, ankle joint or motion cues when relevant, red X marks for wrong cases, green checkmarks for correct cases, gold arrows showing flow or comparison between panels, subtle circuit board texture at background edges, small neutral badge area at bottom right corner kept empty for later branding, cartoon-style Korean character illustrations or clean infographic elements, high quality digital illustration, text-safe base image for later manual text overlay, DO NOT render any visible Hangul, English letters, words, numbers, captions, labels, logos, signatures, or watermarks, if a title or label area is needed, leave it visually empty as a clean blank band, empty card, or empty badge area, use layout, icons, diagrams, arrows, highlights, and spacing to communicate the idea without any readable text"}],"pastPosts":[{"folder":"2026-04-30_C884위말트림프종암진단비","title":"C88.4 위말트림프종 암진단비, 일반암과 고액암 판단은 서류에서 갈립니다","date":"2026-04-30","keyword":"C88.4 위말트림프종 암진단비","previewPath":"file:///C:/Users/jh140/Desktop/claude-code-blog-builder-main/output/2026-04-30_C884위말트림프종암진단비/preview.html"},{"folder":"2026-04-30_흉선종암진단비","title":"흉선종 암진단비, D38.4와 C37 코드가 다르면 보험금 판단도 달라집니다","date":"2026-04-30","keyword":"흉선종 암진단비","previewPath":"file:///C:/Users/jh140/Desktop/claude-code-blog-builder-main/output/2026-04-30_흉선종암진단비/preview.html"},{"folder":"2026-04-29_I214NSTEMI급성심근경색진단비","title":"I21.4 NSTEMI 급성심근경색 진단비, ST분절 상승이 없어도 끝난 게 아닙니다","date":"2026-04-29","keyword":"I21.4 NSTEMI 급성심근경색 진단비","previewPath":"file:///C:/Users/jh140/Desktop/claude-code-blog-builder-main/output/2026-04-29_I214NSTEMI급성심근경색진단비/preview.html"},{"folder":"2026-04-28_D46골수형성이상증후군MDS암진단비","title":"D46 골수형성이상증후군 MDS 암진단비, 코드만 보고 포기하기 전에 봐야 할 자료","date":"2026-04-28","keyword":"D46 골수형성이상증후군 MDS 암진단비","previewPath":"file:///C:/Users/jh140/Desktop/claude-code-blog-builder-main/output/2026-04-28_D46골수형성이상증후군MDS암진단비/preview.html"},{"folder":"2026-04-28_당뇨합병증보험금청구","title":"당뇨합병증 보험금 청구, 거절 전에 약관과 서류를 이렇게 확인하세요","date":"2026-04-28","keyword":"당뇨합병증 보험금 청구","previewPath":"file:///C:/Users/jh140/Desktop/claude-code-blog-builder-main/output/2026-04-28_당뇨합병증보험금청구/preview.html"},{"folder":"2026-04-27_발목인대파열후유장해보험금","title":"발목인대파열 후유장해보험금, 수술보다 치료 뒤 남은 흔들림과 운동제한을 먼저 봅니다","date":"2026-04-27","keyword":"발목인대파열 후유장해보험금","previewPath":"file:///C:/Users/jh140/Desktop/claude-code-blog-builder-main/output/2026-04-27_발목인대파열후유장해보험금/preview.html"},{"folder":"2026-04-27_갑상선암림프절전이암진단비","title":"갑상선암 림프절전이 암진단비, C73 C77 설명 못 들었다면 소액암으로만 끝나지 않을 수 있습니다","date":"2026-04-27","keyword":"갑상선암 림프절전이 암진단비","previewPath":"file:///C:/Users/jh140/Desktop/claude-code-blog-builder-main/output/2026-04-27_갑상선암림프절전이암진단비/preview.html"},{"folder":"2026-04-24_팔꿈치후유장해보험금","title":"팔꿈치후유장해보험금, 수술했다면 치료비만 보고 끝내면 안 됩니다","date":"2026-04-24","keyword":"팔꿈치후유장해보험금","previewPath":"file:///C:/Users/jh140/Desktop/claude-code-blog-builder-main/output/2026-04-24_팔꿈치후유장해보험금/preview.html"},{"folder":"2026-04-24_척추압박골절후유장해보험금","title":"척추압박골절 후유장해보험금, 통증만 줄었다고 끝내면 아쉽습니다","date":"2026-04-24","keyword":"척추압박골절 후유장해보험금","previewPath":"file:///C:/Users/jh140/Desktop/claude-code-blog-builder-main/output/2026-04-24_척추압박골절후유장해보험금/preview.html"}]}</script>
+  <script>
+    const BOOT = JSON.parse(document.getElementById('bootData').textContent);
+    const FULL_ARTICLE = BOOT.fullArticle;
+    const META = BOOT.meta;
+    const IMAGE_PROMPTS = BOOT.imagePrompts || [];
+    const PAST_POSTS = BOOT.pastPosts || [];
+    const PAGE_SIZE = 5;
+    let _pastPage = 0;
+
+    function updateCopyStatus() {
+      const box = document.getElementById('copyStatus');
+      const text = document.getElementById('copyStatusText');
+      if (!box || !text) return;
+
+      box.classList.remove('ok', 'warn', 'bad');
+      if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+        box.classList.add('ok');
+        text.textContent = 'HTTPS 복사 가능';
+      } else if (location.protocol === 'file:') {
+        box.classList.add('warn');
+        text.textContent = '파일 열기라 복사 제한 가능';
+      } else {
+        box.classList.add('bad');
+        text.textContent = 'HTTPS 아님이라 제한 가능';
+      }
+    }
+
+    /* ── Toast / flash ── */
+    function showToast(msg, ok) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = (ok === false) ? '#c53030' : 'var(--ok)';
+      t.classList.add('show');
+      setTimeout(function() { t.classList.remove('show'); }, 1800);
+    }
+    function flashBtn(btn) {
+      const orig = btn.textContent;
+      btn.classList.add('copied');
+      btn.textContent = '✓ 복사됨';
+      setTimeout(function() { btn.classList.remove('copied'); btn.textContent = orig; }, 1800);
+    }
+
+    /* ── Rich copy (네이버 스마트에디터) ── */
+    function asClipboardHtmlDocument(fragmentHtml) {
+      return [
+        '<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:transparent;background-color:transparent;color:#000000;">',
+        '<!--StartFragment-->',
+        fragmentHtml,
+        '<!--EndFragment-->',
+        '</body></html>'
+      ].join('');
+    }
+
+    async function copyHtmlRich(html, plainText) {
+      if (navigator.clipboard && navigator.clipboard.write && window.ClipboardItem) {
+        try {
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              'text/html': new Blob([asClipboardHtmlDocument(html)], { type: 'text/html' }),
+              'text/plain': new Blob([plainText], { type: 'text/plain' }),
+            }),
+          ]);
+          return 'html';
+        } catch (e) {}
+      }
+
+      const el = document.createElement('div');
+      el.contentEditable = 'true';
+      el.innerHTML = html;
+      el.style.cssText = [
+        'position:fixed',
+        'left:-99999px',
+        'top:0',
+        'width:760px',
+        'background:transparent',
+        'background-color:transparent',
+        'color:#000000',
+        "font-family:'나눔바른고딕','NanumBarunGothic','Nanum Barun Gothic','Malgun Gothic','Apple SD Gothic Neo',sans-serif",
+        'font-size:16px',
+        'line-height:200%',
+        'white-space:normal'
+      ].join(';');
+      document.body.appendChild(el);
+      const r = document.createRange();
+      r.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(r);
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch(e) {}
+      sel.removeAllRanges();
+      document.body.removeChild(el);
+      if (ok) return 'dom';
+
+      return false;
+    }
+
+    function copyPlainText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).then(function() { return true; }).catch(function() { return fallbackPlain(text); });
+      }
+      return Promise.resolve(fallbackPlain(text));
+    }
+    function fallbackPlain(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;left:-99999px';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch(e) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    async function copyMeta(key, btn) {
+      const ok = await copyPlainText(META[key] || '');
+      if (ok) { flashBtn(btn); showToast('복사 완료'); }
+      else { showToast('복사 실패', false); }
+    }
+    async function copyFullRich(btn) {
+      const mode = await copyHtmlRich(FULL_ARTICLE.pasteHtml, FULL_ARTICLE.plain);
+      if (mode === 'html') { flashBtn(btn); showToast('네이버용 HTML 서식 복사 완료'); }
+      else if (mode === 'dom') { flashBtn(btn); showToast('대체 방식으로 복사됨 — 네이버에서 서식이 풀리면 아래 수동 서식 적용'); }
+      else { showToast('복사 실패 — 텍스트만 모드로 다시 시도해주세요', false); }
+    }
+    function inlinePreviewStyles(root) {
+      const clone = root.cloneNode(true);
+      const sourceNodes = [root].concat(Array.from(root.querySelectorAll('*')));
+      const cloneNodes = [clone].concat(Array.from(clone.querySelectorAll('*')));
+      const keep = [
+        'display', 'box-sizing',
+        'font-family', 'font-size', 'font-weight', 'font-style', 'line-height',
+        'color', 'text-align', 'letter-spacing', 'word-break', 'overflow-wrap',
+        'white-space', 'white-space-collapse',
+        'margin', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
+        'padding', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
+        'border', 'border-top', 'border-right', 'border-bottom', 'border-left',
+        'border-collapse', 'border-spacing',
+        'background', 'background-color',
+        'width', 'max-width', 'vertical-align'
+      ];
+      sourceNodes.forEach(function(node, i) {
+        const target = cloneNodes[i];
+        if (!target || target.nodeType !== 1) return;
+        const cs = window.getComputedStyle(node);
+        const css = keep.map(function(prop) {
+          if (prop === 'color') return 'color:#000000';
+          if (prop === 'background' || prop === 'background-color') return prop + ':transparent';
+          const val = cs.getPropertyValue(prop);
+          return val ? prop + ':' + val : '';
+        }).filter(Boolean).join(';');
+        target.setAttribute('style', css);
+      });
+      return '<div style="max-width:100%;margin:0 auto;text-align:center;background:transparent;background-color:transparent;color:#000000;">' + clone.innerHTML + '</div>';
+    }
+    async function copyPreviewRich(btn) {
+      const article = document.querySelector('.article-body');
+      if (!article) { showToast('본문을 찾지 못했습니다', false); return; }
+      const html = inlinePreviewStyles(article);
+      const mode = await copyHtmlRich(html, FULL_ARTICLE.plain);
+      if (mode === 'html') { flashBtn(btn); showToast('미리보기 스타일 복사 완료'); }
+      else if (mode === 'dom') { flashBtn(btn); showToast('대체 방식으로 복사됨 — 네이버에서 일부 스타일이 풀릴 수 있음'); }
+      else { showToast('복사 실패 — 네이버용 서식 복사를 사용해주세요', false); }
+    }
+    async function copyFullPlain(btn) {
+      const ok = await copyPlainText(FULL_ARTICLE.plain);
+      if (ok) { flashBtn(btn); showToast('본문 전체 텍스트 복사 완료'); }
+      else { showToast('복사 실패', false); }
+    }
+
+    /* ── Image prompt modal ── */
+    function showPrompt(idx) {
+      const ip = IMAGE_PROMPTS[idx];
+      if (!ip) return;
+      document.getElementById('modalTitle').textContent = '이미지 ' + ip.index + ' — 무자막 베이스 이미지';
+      document.getElementById('modalDesc').textContent = ip.description;
+      document.getElementById('modalPrompt').value = ip.prompt;
+      document.getElementById('imgModal').classList.add('open');
+    }
+    function closeModal(e) {
+      if (e.target === document.getElementById('imgModal')) {
+        document.getElementById('imgModal').classList.remove('open');
+      }
+    }
+    async function copyPrompt(btn) {
+      const ok = await copyPlainText(document.getElementById('modalPrompt').value);
+      if (ok) { flashBtn(btn); showToast('프롬프트 복사 완료'); }
+      else { showToast('복사 실패', false); }
+    }
+
+    /* ── Post list pagination ── */
+    function renderPastPosts(page) {
+      const listEl = document.getElementById('pastBarList');
+      const pagEl  = document.getElementById('pastPagination');
+      if (!listEl) return;
+
+      const start = page * PAGE_SIZE;
+      const slice = PAST_POSTS.slice(start, start + PAGE_SIZE);
+
+      if (PAST_POSTS.length === 0) {
+        listEl.innerHTML = '<p class="past-bar-empty">아직 다른 글이 없습니다.</p>';
+        pagEl.innerHTML = '';
+        return;
+      }
+
+      listEl.innerHTML = slice.map(function(p) {
+        const isLocalFile = /^file:/i.test(p.previewPath || '');
+        const href = isLocalFile ? '#' : p.previewPath;
+        const click = isLocalFile ? ' onclick="showToast(\'GitHub Pages에서는 로컬 preview 링크를 열 수 없습니다\', false); return false;"' : '';
+        return '<a class="past-bar-item" href="' + href + '"' + click + '>' +
+          '<span class="past-bar-item-date">' + p.date + '</span>' +
+          '<span class="past-bar-item-title">' + p.title + '</span>' +
+          '</a>';
+      }).join('');
+
+      var total = Math.ceil(PAST_POSTS.length / PAGE_SIZE);
+      if (total <= 1) { pagEl.innerHTML = ''; _pastPage = page; return; }
+
+      var html = '';
+      if (page > 0) html += '<button class="pg-arrow" onclick="goPastPage(' + (page - 1) + ')">&#8249;</button>';
+      for (var i = 0; i < total; i++) {
+        html += '<button' + (i === page ? ' class="active"' : '') + ' onclick="goPastPage(' + i + ')">' + (i + 1) + '</button>';
+      }
+      if (page < total - 1) html += '<button class="pg-arrow" onclick="goPastPage(' + (page + 1) + ')">&#8250;</button>';
+      pagEl.innerHTML = html;
+      _pastPage = page;
+    }
+
+    function goPastPage(page) { renderPastPosts(page); }
+
+    function togglePastBar() {
+      const body   = document.getElementById('pastBarBody');
+      const toggle = document.getElementById('pastBarToggle');
+      var isOpen = body.classList.toggle('open');
+      toggle.textContent = isOpen ? '▲ 접기' : '▼ 펼치기';
+      if (isOpen) renderPastPosts(_pastPage);
+    }
+
+    updateCopyStatus();
+
+    /* 다른 글 있으면 자동 열기 */
+    if (PAST_POSTS.length > 0) {
+      document.getElementById('pastBarBody').classList.add('open');
+      document.getElementById('pastBarToggle').textContent = '▲ 접기';
+      renderPastPosts(0);
+    }
+  </script>
+</body>
+</html>
